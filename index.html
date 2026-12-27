@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow,noarchive,nosnippet,noimageindex">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; frame-src blob:; connect-src 'self'; form-action 'none'; base-uri 'none'; object-src 'none'">
+<meta property="og:title" content="IT MANIA · Podgląd projektu">
+<meta name="description" content="IT MANIA · Podgląd projektu">
+<link rel="icon" href="data:,">
+<title>IT MANIA · Podgląd projektu</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:light;font:16px/1.53 'Segoe UI',system-ui,sans-serif;color:#142e37}
+body{margin:0;min-height:100vh;min-height:100dvh;background:#f2f5ef;display:grid;place-items:center}
+[hidden]{display:none!important}
+main{width:min(580px,calc(100% - 32px));margin:28px 0}
+header,footer,.topline,#strip,.brand,.accept{display:flex;align-items:center}
+header,footer,.topline,#strip{justify-content:space-between;gap:12px}
+header{margin-bottom:22px}
+.brand{font-size:17px;font-weight:840;gap:4px;letter-spacing:-.02em}
+.brand i{width:7px;height:20px;transform:skew(-13deg);background:#08795d}
+.brand i+i{height:13px;align-self:flex-start;margin:3px 7px 0 0}
+.mini,footer{font-size:12px;color:#516b6c}
+.card{background:#fff;border:1px solid #d5e0dc;box-shadow:0 12px 54px #154c3610;border-radius:20px;overflow:hidden}
+.inside{padding:clamp(20px,5vw,36px)}
+.topline{margin:0 0 12px;font-size:12px;color:#03654e;text-transform:uppercase;letter-spacing:.09em;font-weight:700}
+.topline:before{content:'';height:7px;width:7px;background:#158365;border-radius:50%}
+.topline span{flex:1}
+h1{font-size:clamp(28px,6vw,41px);letter-spacing:-.04em;line-height:1.13;margin:0;font-weight:680;overflow-wrap:anywhere}
+p{margin:14px 0 0}
+#demoText{font-size:16px;color:#3e565c}
+#terms{padding:16px 0;border-top:1px solid #dce5e1;margin-top:22px;font-size:14px}
+#limits{font-size:12px;margin:9px 0 0;color:#52686a}
+.accept{gap:12px;cursor:pointer;font-size:14px;font-weight:600;line-height:1.4;margin:8px 0 18px}
+input{margin:0;width:21px;height:21px;accent-color:#08684e;flex:none}
+button{font:inherit;cursor:pointer;min-height:48px;color:white;background:#06624c;border:0;border-radius:10px;font-weight:650;width:100%;display:flex;align-items:center;justify-content:center;gap:16px}
+button:disabled{background:#dee6e4;color:#516565;cursor:default}
+button:not(:disabled):hover{background:#054c3c}
+button:focus-visible,input:focus-visible{outline:3px solid #dc8d40;outline-offset:3px}
+footer{padding-top:16px}
+#strip{height:32px;padding:0 16px;font-weight:560;font-size:12px;background:#0a2c31;color:#f1fff8;overflow:hidden}
+#strip .mark{letter-spacing:.075em;font-weight:780;color:#90edc6}
+#strip span{white-space:nowrap}
+#strip button{background:transparent;color:inherit;width:auto;min-height:30px;text-decoration:underline;text-underline-offset:3px;padding:0 4px;font-size:12px}
+#strip button:focus-visible{outline-offset:-3px}
+body.open{display:grid;grid-template-rows:32px minmax(0,1fr);grid-template-columns:100%;place-items:stretch;min-height:0;height:100vh;height:100dvh;overflow:hidden}
+iframe{border:0;width:100%;height:100%;display:block;background:white}
+@media(max-width:540px){main{margin:15px 0}header{margin-bottom:12px}#strip{font-size:10px;padding:0 9px;gap:6px}#strip button{font-size:11px}.mini,footer{font-size:11px}#terms{margin-top:16px}}
+@media print{body>*{display:none!important}body:before{content:"IT MANIA · Tylko do podglądu / Preview only"}}
+</style>
+</head>
+<body>
+<main id="box">
+<header><div class="brand"><i></i><i></i>IT MANIA</div><div class="mini" id="tag">Portfolio</div></header>
+<div class="card"><div class="inside">
+<div class="topline"><span id="eyebrow">Pracownia interfejsów</span></div>
+<h1 id="project">Podgląd projektu</h1>
+<p id="demoText" role="status">Otwórz pełny link z wiadomości, włącznie z częścią po znaku #.</p>
+<p id="english" lang="en">Please open the full link from your message, including everything after #.</p>
+<section id="gate" hidden>
+<div id="terms"><span id="rule"></span><p id="limits"></p></div>
+<label class="accept"><input type="checkbox" id="consent" autocomplete="off"><span id="acceptText"></span></label>
+<button type="button" disabled id="open"><span id="openText"></span><span aria-hidden="true">→</span></button>
+</section>
+</div></div>
+<footer><span id="notice">© IT MANIA · Portfolio</span><span id="code"></span></footer>
+</main>
+<div id="strip" hidden><span class="mark">IT MANIA</span><span id="label"></span><button type="button" id="close"></button></div>
+<script>
+'use strict';
+const byId=id=>document.getElementById(id);
+const put=(id,t)=>byId(id).textContent=t;
+async function loadPreview(){
+ const token=location.hash.slice(1);
+ if(!token)return;
+ try{
+  if(!/^[A-Za-z0-9_-]{22}$/.test(token)||window.self!==window.top)throw Error();
+  put('demoText','Otwieram podgląd…');put('english','Opening preview…');
+  const raw=Uint8Array.from(atob(token.replace(/-/g,'+').replace(/_/g,'/')+'=='),c=>c.charCodeAt(0));
+  const digest=new Uint8Array(await crypto.subtle.digest('SHA-256',raw));
+  const filename=Array.from(digest.slice(0,16),b=>b.toString(16).padStart(2,'0')).join('')+'.bin';
+  if(!["9838d89ef88ecb80c6c8dd3a1ff18476.bin","29714e435fe0dba868539b08a3754449.bin","e9e5265082e26f2ef81629d11ebf9d13.bin","b1ddb1bf84dd0a5da1dbaa5fc048726f.bin"].includes(filename))throw Error();
+  const res=await fetch(filename,{credentials:'omit',cache:'no-store',referrerPolicy:'no-referrer'});
+  if(!res.ok)throw Error();
+  const bytes=new Uint8Array(await res.arrayBuffer());
+  const key=await crypto.subtle.importKey('raw',raw,'AES-GCM',false,['decrypt']);
+  const data=await crypto.subtle.decrypt({name:'AES-GCM',iv:bytes.slice(0,12)},key,bytes.slice(12));
+  const cut=new Uint8Array(data,0,500).indexOf(10);
+  if(cut<0)throw Error();
+  const {name,code,en,lang}=JSON.parse(new TextDecoder().decode(new Uint8Array(data,0,cut)));
+  const preview=new Blob([data.slice(cut+1)],{type:'text/html;charset=UTF-8'});
+  document.documentElement.lang=lang;byId('english').hidden=true;
+  put('project',name);put('code',code);
+  put('tag',en?'Interactive prototype':'Interaktywna makieta');
+  put('eyebrow',en?'Preview only':'Tylko do podglądu');
+  put('demoText',en?'An independent design study by IT MANIA. All interactions are simulated. Use fictional details only.':'Niezależna makieta interfejsu przygotowana przez IT MANIA. Wszystkie działania są symulowane. Używaj wyłącznie fikcyjnych danych.');
+  put('rule',en?'You may view this demo solely for internal evaluation. Please keep the link private. No rights are transferred. Copying beyond what is necessary to view it, sharing, publishing or implementing protected material requires a separate agreement with the rights holder and full payment.':'Demo służy wyłącznie do wewnętrznej oceny. Zachowaj link dla siebie. Podgląd nie przenosi praw. Kopiowanie poza zakresem niezbędnym do obejrzenia, udostępnianie, publikacja lub wdrożenie chronionych elementów wymagają odrębnej umowy z uprawnionym i pełnej zapłaty.');
+  put('limits',en?'Statutory exceptions, third-party rights and applicable platform terms remain unaffected. Opening this preview is free and places no order.':'Zachowujesz uprawnienia wynikające z przepisów. Obowiązują prawa osób trzecich i właściwe warunki platformy. Bezpłatny podgląd nie stanowi zamówienia.');
+  put('acceptText',en?'I agree to the preview terms.':'Akceptuję warunki podglądu.');
+  put('openText',en?'View prototype':'Zobacz makietę');
+  put('notice',en?'IT MANIA · Preview terms v1':'IT MANIA · Warunki podglądu v1');
+  put('label',(en?'Preview only':'Tylko podgląd')+' · '+code);
+  put('close',en?'Close preview':'Zamknij');
+  const gate=byId('gate'),open=byId('open'),agree=byId('consent');
+  gate.hidden=false;agree.checked=false;open.disabled=true;
+  agree.onchange=()=>{open.disabled=!agree.checked};
+  open.onclick=()=>{
+   if(!agree.checked||document.querySelector('iframe'))return;
+   const frame=document.createElement('iframe');
+   frame.title='IT MANIA · '+name;
+   frame.setAttribute('sandbox','allow-scripts allow-forms');
+   frame.referrerPolicy='no-referrer';
+   const url=URL.createObjectURL(preview);
+   frame.onload=()=>URL.revokeObjectURL(url);
+   frame.src=url;
+   document.title=name+' · IT MANIA';
+   byId('box').hidden=true;byId('strip').hidden=false;
+   document.body.className='open';document.body.append(frame);frame.focus();
+  };
+  byId('close').onclick=()=>{
+   document.querySelector('iframe')?.remove();
+   document.title='IT MANIA · Podgląd projektu';
+   byId('box').hidden=false;byId('strip').hidden=true;document.body.className='';
+   agree.checked=false;open.disabled=true;agree.focus();
+  };
+ }catch(e){
+  put('demoText','Nie udało się otworzyć podglądu. Sprawdź połączenie i skopiuj cały link z wiadomości, łącznie z częścią po znaku #.');
+  put('english','Check your connection and copy the full link, including everything after #.');
+ }
+}
+window.addEventListener('hashchange',()=>location.reload());
+loadPreview();
+</script></body></html>
